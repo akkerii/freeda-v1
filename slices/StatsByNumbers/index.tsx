@@ -78,47 +78,88 @@ const AnimatedNumber = ({ value }: { value: string }) => {
 };
 
 const StatsByNumbers = ({ slice }: StatsByNumbersProps) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [visibleStats, setVisibleStats] = useState<boolean[]>([]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          // Stagger stat animations
+          slice.items.forEach((_, index) => {
+            setTimeout(() => {
+              setVisibleStats((prev) => {
+                const newState = [...prev];
+                newState[index] = true;
+                return newState;
+              });
+            }, 200 + index * 150);
+          });
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, [slice.items]);
+
   return (
     <section
+      ref={sectionRef}
       data-slice-type={slice.slice_type}
       data-slice-variation={slice.variation}
-      className="bg-[#F2F2F2] w-full py-16 md:py-20 lg:py-24"
+      className="bg-white w-full py-8 md:py-12"
     >
-      <div className="max-w-[1250px] mx-auto px-5 md:px-10">
-        {/* Title */}
-        {slice.primary.title && (
-          <h2 className="font-trap text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-semibold leading-[110%] text-black text-center mb-12 md:mb-16">
-            {slice.primary.title}
-          </h2>
-        )}
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 lg:gap-10">
-          {slice.items.map((item, index) => (
-            <article
-              key={index}
-              className="flex flex-col items-center text-center gap-4"
+      <div className="max-w-[1400px] mx-auto px-4 md:px-6">
+        {/* Rounded grey container */}
+        <div className="bg-[#F2F2F2] rounded-[20px] md:rounded-[30px] py-16 md:py-20 lg:py-24 px-6 md:px-12 lg:px-16">
+          {/* Title */}
+          {slice.primary.title && (
+            <h2
+              className={`font-trap text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-semibold leading-[110%] text-black text-center mb-12 md:mb-16 transition-all duration-700 ${
+                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+              }`}
             >
-              {/* Stat Value - Animated Large Red Number */}
-              {item.stat_value && (
-                <AnimatedNumber value={item.stat_value} />
-              )}
+              {slice.primary.title}
+            </h2>
+          )}
 
-              {/* Stat Label */}
-              {item.stat_label && (
-                <h3 className="font-trap text-xl md:text-2xl font-semibold leading-[120%] text-black">
-                  {item.stat_label}
-                </h3>
-              )}
+          {/* Stats Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-5 lg:gap-6">
+            {slice.items.map((item, index) => (
+              <article
+                key={index}
+                className={`relative flex flex-col items-center text-center gap-4 bg-white rounded-[16px] p-8 md:p-10 shadow-[0_2px_20px_rgba(0,0,0,0.03)] transition-all duration-700 hover:shadow-[0_8px_40px_rgba(0,0,0,0.06)] ${
+                  visibleStats[index] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                }`}
+              >
+                {/* Red accent line at top */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-[#F02C2C] rounded-b-full" />
 
-              {/* Stat Description */}
-              {item.stat_description && (
-                <p className="font-inter text-base md:text-lg text-black/55 leading-[145%] max-w-[300px]">
-                  {item.stat_description}
-                </p>
-              )}
-            </article>
-          ))}
+                {/* Stat Value - Animated Large Red Number */}
+                {item.stat_value && (
+                  <AnimatedNumber value={item.stat_value} />
+                )}
+
+                {/* Stat Label */}
+                {item.stat_label && (
+                  <h3 className="font-trap text-xl md:text-2xl font-semibold leading-[120%] text-black">
+                    {item.stat_label}
+                  </h3>
+                )}
+
+                {/* Stat Description */}
+                {item.stat_description && (
+                  <p className="font-inter text-[15px] md:text-base text-black/55 leading-[155%] max-w-[280px]">
+                    {item.stat_description}
+                  </p>
+                )}
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

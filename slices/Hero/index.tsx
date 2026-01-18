@@ -9,7 +9,14 @@ export type HeroProps = SliceComponentProps<HeroSlice>;
 
 const Hero = ({ slice }: HeroProps) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Trigger animations on mount
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoaded(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -146,12 +153,20 @@ const Hero = ({ slice }: HeroProps) => {
         {/* Hero Content */}
         <div className="flex flex-col items-center text-center pt-8 md:pt-12 lg:pt-16 xl:pt-20">
           {/* Title */}
-          <h1 className="font-trap text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[64px] font-semibold leading-[1.1] tracking-[-1.6px] text-black max-w-[1152px] whitespace-pre-line">
+          <h1
+            className={`font-trap text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-[64px] font-semibold leading-[1.1] tracking-[-1.6px] text-black max-w-[1152px] whitespace-pre-line transition-all duration-1000 ${
+              isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+          >
             {slice.primary.heading || "You build. We double-check."}
           </h1>
 
           {/* Description */}
-          <div className="mt-4 md:mt-6 max-w-[705px] font-inter text-sm sm:text-base md:text-lg xl:text-[18px] font-normal leading-[145%] tracking-[-0.09px] text-black/65 [&_p]:m-0">
+          <div
+            className={`mt-4 md:mt-6 max-w-[705px] font-inter text-sm sm:text-base md:text-lg xl:text-[18px] font-normal leading-[155%] tracking-[-0.01em] text-black/60 [&_p]:m-0 transition-all duration-1000 delay-150 ${
+              isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+          >
             {slice.primary.description && slice.primary.description.length > 0 ? (
               <PrismicRichText field={slice.primary.description} />
             ) : (
@@ -160,16 +175,20 @@ const Hero = ({ slice }: HeroProps) => {
           </div>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 mt-6 md:mt-8">
+          <div
+            className={`flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 mt-8 md:mt-10 transition-all duration-1000 delay-300 ${
+              isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            }`}
+          >
             <PrismicNextLink
               field={slice.primary.primary_button_link}
-              className="inline-flex items-center justify-center h-[50px] px-4 bg-[#F02C2C] rounded-[9px] font-mono text-base md:text-lg xl:text-[18px] leading-[145%] text-white no-underline hover:bg-[#d92626] transition-colors"
+              className="inline-flex items-center justify-center h-[52px] px-6 bg-[#F02C2C] rounded-[10px] font-mono text-base md:text-lg xl:text-[18px] leading-[145%] text-white no-underline hover:bg-[#d92626] hover:scale-[1.02] hover:shadow-lg transition-all duration-300"
             >
               {slice.primary.primary_button_text || "Discuss a project"}
             </PrismicNextLink>
             <PrismicNextLink
               field={slice.primary.secondary_button_link}
-              className="inline-flex items-center justify-center h-[50px] px-4 border-2 border-black/15 rounded-[9px] font-mono text-base md:text-lg xl:text-[18px] leading-[145%] text-black no-underline hover:border-black/30 transition-colors"
+              className="inline-flex items-center justify-center h-[52px] px-6 bg-white/60 backdrop-blur-sm border-2 border-black/10 rounded-[10px] font-mono text-base md:text-lg xl:text-[18px] leading-[145%] text-black no-underline hover:bg-white hover:border-black/20 hover:scale-[1.02] transition-all duration-300"
             >
               {slice.primary.secondary_button_text || "Explore use cases"}
             </PrismicNextLink>
@@ -178,22 +197,30 @@ const Hero = ({ slice }: HeroProps) => {
         </div>
       </div>
 
-      {/* Hero Image - fixed position from bottom */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-[1400px] translate-y-[10%] sm:translate-y-[5%] md:translate-y-[0%] xl:translate-y-[5%]">
-        {slice.primary.hero_image?.url ? (
-          <PrismicNextImage
-            field={slice.primary.hero_image}
-            className="w-full h-auto"
-            priority
-            fallbackAlt=""
-          />
-        ) : (
-          <img
-            src="/images/hero-dashboard.png"
-            alt="Freeda Dashboard"
-            className="w-full h-auto"
-          />
-        )}
+      {/* Hero Image - fixed position from bottom with shadow */}
+      <div
+        className={`absolute bottom-0 left-1/2 -translate-x-1/2 z-10 w-[95%] max-w-[1400px] translate-y-[10%] sm:translate-y-[5%] md:translate-y-[0%] xl:translate-y-[5%] transition-all duration-1000 delay-500 ${
+          isLoaded ? "opacity-100 translate-y-[5%]" : "opacity-0 translate-y-[15%]"
+        }`}
+      >
+        <div className="relative">
+          {/* Subtle glow effect behind the image */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/5 via-transparent to-transparent rounded-t-[20px] blur-xl transform scale-[1.02]" />
+          {slice.primary.hero_image?.url ? (
+            <PrismicNextImage
+              field={slice.primary.hero_image}
+              className="w-full h-auto drop-shadow-2xl"
+              priority
+              fallbackAlt=""
+            />
+          ) : (
+            <img
+              src="/images/hero-dashboard.png"
+              alt="Freeda Dashboard"
+              className="w-full h-auto drop-shadow-2xl"
+            />
+          )}
+        </div>
       </div>
     </section>
   );

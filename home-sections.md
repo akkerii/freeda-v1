@@ -1,0 +1,12 @@
+Hero
+LogoCloud
+DocumentFeatures
+HowItWorks
+DarkCta
+StatsByNumbers
+Testimonials
+GlobalPresence
+WorkingWithFreeda
+JoinUs
+LogoCloud
+Footerokay

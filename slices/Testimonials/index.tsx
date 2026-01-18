@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Content } from "@prismicio/client";
 import { isFilled } from "@prismicio/client";
 import { SliceComponentProps, PrismicRichText } from "@prismicio/react";
@@ -29,6 +29,22 @@ function getYouTubeEmbedUrl(url: string): string | null {
 const Testimonials = ({ slice }: TestimonialsProps) => {
   // Track which testimonial is selected (0 = first card by default)
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   // Get the active testimonial data
   const items = (slice.items || []) as any[];
@@ -56,14 +72,19 @@ const Testimonials = ({ slice }: TestimonialsProps) => {
 
   return (
     <section
+      ref={sectionRef}
       data-slice-type={slice.slice_type}
       data-slice-variation={slice.variation}
-      className="relative bg-white py-12 md:py-16"
+      className="relative bg-white py-16 md:py-24"
     >
-      <div className="w-full mx-auto px-5 md:px-10 lg:px-16 xl:px-24">
+      <div className="max-w-[1400px] mx-auto px-5 md:px-10 lg:px-12">
         {/* Title */}
         {primary.title && (
-          <h2 className="font-trap text-3xl md:text-[38px] font-semibold leading-[1.16] text-black text-center mb-10 md:mb-14">
+          <h2
+            className={`font-trap text-3xl md:text-[42px] font-semibold leading-[1.16] text-black text-center mb-12 md:mb-16 transition-all duration-700 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+            }`}
+          >
             {primary.title}
           </h2>
         )}
@@ -71,7 +92,11 @@ const Testimonials = ({ slice }: TestimonialsProps) => {
         {/* Layout Container */}
         <div className="flex flex-col lg:flex-row gap-5 items-stretch">
           {/* Featured Testimonial Card - Left */}
-          <article className="relative w-full lg:w-[343px] h-auto lg:h-[427px] bg-[#F2F2F2] rounded-[10px] p-[33px] flex flex-col flex-shrink-0 overflow-hidden">
+          <article
+            className={`relative w-full lg:w-[360px] h-auto lg:h-[450px] bg-[#F7F7F7] rounded-[16px] p-8 flex flex-col flex-shrink-0 overflow-hidden transition-all duration-700 delay-100 hover:shadow-lg border border-black/[0.03] ${
+              isVisible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-10"
+            }`}
+          >
             {/* Logo and Quote Section */}
             <div className="flex flex-col gap-6 flex-1 min-h-0">
               {/* Company Logo */}
@@ -118,7 +143,11 @@ const Testimonials = ({ slice }: TestimonialsProps) => {
           </article>
 
           {/* Video - Center */}
-          <article className="relative w-full lg:flex-1 h-[250px] md:h-[350px] lg:h-[427px] bg-[#F2F2F2] rounded-[10px] overflow-hidden">
+          <article
+            className={`relative w-full lg:flex-1 h-[280px] md:h-[380px] lg:h-[450px] bg-[#1a1a1a] rounded-[16px] overflow-hidden transition-all duration-700 delay-200 ${
+              isVisible ? "opacity-100 scale-100" : "opacity-0 scale-95"
+            }`}
+          >
             {/* YouTube Video Embed */}
             {primary.youtube_url && getYouTubeEmbedUrl(primary.youtube_url) ? (
               <div className="absolute inset-0">
@@ -132,16 +161,22 @@ const Testimonials = ({ slice }: TestimonialsProps) => {
                 />
               </div>
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <svg className="w-20 h-20 text-[#F02C2C]" viewBox="0 0 100 100" fill="currentColor">
-                  <polygon points="30,20 30,80 80,50" />
-                </svg>
+              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#1a1a1a] to-[#2a2a2a]">
+                <div className="w-20 h-20 rounded-full bg-[#F02C2C] flex items-center justify-center hover:scale-110 transition-transform cursor-pointer">
+                  <svg className="w-8 h-8 text-white ml-1" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5,3 19,12 5,21" />
+                  </svg>
+                </div>
               </div>
             )}
           </article>
 
           {/* Side Cards - Right Column - Clickable (hide selected one) */}
-          <div className="flex flex-col gap-5 w-full lg:w-[280px] flex-shrink-0 lg:pt-[210px]">
+          <div
+            className={`flex flex-col gap-4 w-full lg:w-[220px] flex-shrink-0 justify-end transition-all duration-700 delay-300 ${
+              isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"
+            }`}
+          >
             {/* Only show non-selected testimonial cards */}
             {items.map((item: any, index: number) => {
               // Skip the currently selected item
@@ -151,10 +186,10 @@ const Testimonials = ({ slice }: TestimonialsProps) => {
                 <button
                   key={index}
                   onClick={() => setSelectedIndex(index)}
-                  className="relative h-[101px] rounded-[10px] p-8 flex items-center justify-start transition-all cursor-pointer bg-[#EDEDED] hover:bg-[#E0E0E0]"
+                  className="relative h-[90px] rounded-[12px] px-6 py-5 flex items-center justify-start transition-all cursor-pointer bg-[#F5F5F5] hover:bg-[#EBEBEB] hover:shadow-md border border-black/[0.03]"
                 >
                   {/* Company Logo */}
-                  <div className="h-[48px] w-[110px]">
+                  <div className="h-[36px] w-[100px]">
                     {isFilled.image(item.company_logo) ? (
                       <PrismicNextImage
                         field={item.company_logo}
@@ -167,16 +202,12 @@ const Testimonials = ({ slice }: TestimonialsProps) => {
                   </div>
 
                   {/* Red Dot */}
-                  <div className="absolute right-[29px] top-[15px] w-[17px] h-[17px]">
-                    <svg className="block size-full" fill="none" viewBox="0 0 17 17">
-                      <circle cx="8.5" cy="8.5" fill="#F02C2C" r="8.5" />
-                    </svg>
-                  </div>
+                  <div className="absolute right-4 top-4 w-2.5 h-2.5 rounded-full bg-[#F02C2C]" />
 
                   {/* Coming Soon Text */}
                   {item.is_coming_soon && (
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 translate-x-[38px]">
-                      <p className="font-inter text-[13px] text-black/30 leading-[1.45] tracking-[-0.065px] text-center m-0">
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 translate-x-[30px]">
+                      <p className="font-inter text-[12px] text-black/30 leading-[1.45] m-0">
                         coming soon
                       </p>
                     </div>

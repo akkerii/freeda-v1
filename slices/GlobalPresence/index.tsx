@@ -46,7 +46,23 @@ const LocationMarker = ({
 const GlobalPresence = ({ slice }: GlobalPresenceProps) => {
   const [activeLocation, setActiveLocation] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const [mapBounds, setMapBounds] = useState({ offsetX: 0, offsetY: 0, width: 100, height: 100 });
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   // Calculate the actual map bounds within the container (accounting for object-contain)
   useEffect(() => {
@@ -115,27 +131,43 @@ const GlobalPresence = ({ slice }: GlobalPresenceProps) => {
 
   return (
     <section
+      ref={sectionRef}
       data-slice-type={slice.slice_type}
       data-slice-variation={slice.variation}
-      className="relative bg-white w-full py-[60px] md:py-[80px] overflow-hidden"
+      className="relative bg-white w-full py-8 md:py-12 overflow-hidden"
     >
-      <div className="max-w-[1512px] mx-auto px-5 md:px-[64px]">
-        {/* Header */}
-        <div className="flex flex-col items-center gap-[16px] text-center mb-[32px]">
-          {slice.primary.title && (
-            <h2 className="font-trap text-2xl sm:text-3xl md:text-[38px] font-semibold leading-[44px] tracking-[0] text-black text-center capitalize m-0">
-              {slice.primary.title}
-            </h2>
-          )}
-          {slice.primary.description && (
-            <p className="font-inter text-sm sm:text-base md:text-[18px] font-normal leading-[145%] tracking-[-0.09px] text-black/65 text-center max-w-[343px] m-0">
-              {slice.primary.description}
-            </p>
-          )}
-        </div>
+      <div className="max-w-[1400px] mx-auto px-4 md:px-6">
+        {/* Rounded container */}
+        <div className="bg-[#FAFAFA] rounded-[20px] md:rounded-[30px] py-12 md:py-16 lg:py-20 px-6 md:px-10 lg:px-16">
+          {/* Header */}
+          <div className="flex flex-col items-center gap-4 text-center mb-10 md:mb-14">
+            {slice.primary.title && (
+              <h2
+                className={`font-trap text-2xl sm:text-3xl md:text-[42px] font-semibold leading-[1.15] text-black text-center m-0 transition-all duration-700 ${
+                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                }`}
+              >
+                {slice.primary.title}
+              </h2>
+            )}
+            {slice.primary.description && (
+              <p
+                className={`font-inter text-sm sm:text-base md:text-lg font-normal leading-[155%] text-black/55 text-center max-w-[400px] m-0 transition-all duration-700 delay-100 ${
+                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+                }`}
+              >
+                {slice.primary.description}
+              </p>
+            )}
+          </div>
 
-        {/* Map Section */}
-        <div ref={containerRef} className="relative w-full h-[300px] sm:h-[400px] md:h-[500px] lg:h-[593px]">
+          {/* Map Section */}
+          <div
+            ref={containerRef}
+            className={`relative w-full h-[280px] sm:h-[380px] md:h-[480px] lg:h-[550px] bg-white rounded-[16px] overflow-hidden shadow-[0_2px_30px_rgba(0,0,0,0.04)] transition-all duration-1000 delay-200 ${
+              isVisible ? "opacity-100 scale-100" : "opacity-0 scale-95"
+            }`}
+          >
           {/* SVG World Map from Figma */}
           <div className="absolute inset-0">
             <Image
@@ -248,6 +280,7 @@ const GlobalPresence = ({ slice }: GlobalPresenceProps) => {
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </section>

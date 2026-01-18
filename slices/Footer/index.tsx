@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type { Content } from "@prismicio/client";
 import { SliceComponentProps } from "@prismicio/react";
 
@@ -16,8 +17,8 @@ const svgPaths = {
 
 function SocialLink({ children }: React.PropsWithChildren<{}>) {
   return (
-    <button className="block relative shrink-0 size-[34px]">
-      <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 24 24">
+    <button className="block relative shrink-0 size-[34px] md:size-[38px] hover:scale-110 transition-transform duration-300 group">
+      <svg className="block size-full group-hover:opacity-80 transition-opacity duration-300" fill="none" preserveAspectRatio="none" viewBox="0 0 24 24">
         {children}
       </svg>
     </button>
@@ -25,23 +26,50 @@ function SocialLink({ children }: React.PropsWithChildren<{}>) {
 }
 
 const Footer = ({ slice }: FooterProps) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
+      ref={sectionRef}
       data-slice-type={slice.slice_type}
       data-slice-variation={slice.variation}
     >
       <div className="flex flex-col items-center relative w-full" data-name="Footer">
         <div className="relative w-full max-w-[1512px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
-          {/* Wrapper to maintain aspect ratio and positions */}
-          <div className="relative w-full" style={{ aspectRatio: '1800/921' }}>
-            {/* Combined X + Freeda logo - absolute at top */}
-            <div className="absolute left-0 top-0 w-full pointer-events-none" style={{ height: '51.14%' }}>
+          {/* Wrapper with flexible height */}
+          <div className="relative w-full">
+            {/* Combined X + Freeda logo - positioned at top, above footer */}
+            <div
+              className={`relative z-10 w-full pointer-events-none h-[150px] sm:h-[200px] md:h-[280px] lg:h-[350px] xl:h-[420px] transition-all duration-1000 ${
+                isVisible ? "opacity-100 scale-100" : "opacity-0 scale-95"
+              }`}
+            >
               <img src="/images/freeda-logo-combined.svg" alt="" className="block w-full h-full object-contain object-top" />
             </div>
 
-            {/* Footer content box - positioned below logo overlap */}
-            <footer className="absolute left-0 right-0 bottom-0 bg-[rgba(242,242,242,0.4)] rounded-[10px] sm:rounded-[14px] overflow-hidden" style={{ top: '25.5%' }} data-name="Footer 1">
-            <div className="flex flex-col lg:flex-row gap-8 sm:gap-10 md:gap-12 lg:gap-16 xl:gap-[100px] px-6 sm:px-10 md:px-14 lg:px-20 xl:px-[px] pt-16 sm:pt-18 md:pt-22 lg:pt-32 xl:pt-[130px] pb-10 sm:pb-12 md:pb-16 lg:pb-20 xl:pb-[80px]" data-name="Container">
+            {/* Footer content box */}
+            <footer
+              className={`relative -mt-[60px] sm:-mt-[80px] md:-mt-[120px] lg:-mt-[150px] bg-[#F5F5F5] rounded-[16px] sm:rounded-[20px] md:rounded-[30px] overflow-hidden transition-all duration-700 delay-200 shadow-[0_-10px_40px_rgba(0,0,0,0.03)] ${
+                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+              }`}
+              data-name="Footer 1"
+            >
+            <div className="flex flex-col lg:flex-row gap-8 sm:gap-10 md:gap-12 lg:gap-16 xl:gap-[100px] px-6 sm:px-10 md:px-14 lg:px-20 xl:px-24 pt-16 sm:pt-20 md:pt-24 lg:pt-32 xl:pt-[130px] pb-10 sm:pb-12 md:pb-16 lg:pb-20 xl:pb-[80px]" data-name="Container">
               {/* Left content - Description & Social */}
               <div className="flex flex-col gap-6 sm:gap-8 md:gap-10 lg:gap-[50px] w-full lg:w-auto lg:min-w-[200px] xl:min-w-[280px]" data-name="Content">
                 <div className="flex flex-col gap-2 sm:gap-3" data-name="Text">
@@ -84,46 +112,46 @@ const Footer = ({ slice }: FooterProps) => {
               </div>
 
               {/* Right content - Nav columns */}
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 md:gap-6 lg:gap-8 xl:gap-[40px] flex-1 lg:-mt-8 xl:-mt-12" data-name="Nav">
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 md:gap-6 lg:gap-8 xl:gap-[40px] flex-1" data-name="Nav">
                 {/* Column 1 - Solutions */}
-                <nav className="flex flex-col gap-2 sm:gap-[8px]" data-name="Column 1">
+                <nav className="flex flex-col gap-2 sm:gap-[10px]" data-name="Column 1">
                   <div className="pb-3 sm:pb-4 lg:pb-[16px]">
                     <p className="font-trap font-semibold text-[20px] sm:text-[24px] md:text-[26px] lg:text-[28px] xl:text-[30px] text-black leading-[1.2]">Solutions</p>
                   </div>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Plan Verification</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Cross Document Analysis</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">{`Plan Analysis & Extraction`}</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Plan Verification</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Cross Document Analysis</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">{`Plan Analysis & Extraction`}</p>
                 </nav>
 
                 {/* Column 2 - For Who */}
-                <nav className="flex flex-col gap-2 sm:gap-[8px]" data-name="Column 2">
+                <nav className="flex flex-col gap-2 sm:gap-[10px]" data-name="Column 2">
                   <div className="pb-3 sm:pb-4 lg:pb-[16px]">
                     <p className="font-trap font-semibold text-[20px] sm:text-[24px] md:text-[26px] lg:text-[28px] xl:text-[30px] text-black leading-[1.2]">For Who</p>
                   </div>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">{`Owners & Developers`}</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">{`Technical Teams, Certifiers & Inspectors`}</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">{`Owners & Developers`}</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">{`Technical Teams, Certifiers & Inspectors`}</p>
                 </nav>
 
                 {/* Column 3 - Resources */}
-                <nav className="flex flex-col gap-2 sm:gap-[8px]" data-name="Column 3">
+                <nav className="flex flex-col gap-2 sm:gap-[10px]" data-name="Column 3">
                   <div className="pb-3 sm:pb-4 lg:pb-[16px]">
                     <p className="font-trap font-semibold text-[20px] sm:text-[24px] md:text-[26px] lg:text-[28px] xl:text-[30px] text-black leading-[1.2]">Resources</p>
                   </div>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Technical Content</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Case Studies</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Video Series</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">{`Partners & Integrations`}</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Technical Content</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Case Studies</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Video Series</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">{`Partners & Integrations`}</p>
                 </nav>
 
                 {/* Column 4 - Company */}
-                <nav className="flex flex-col gap-2 sm:gap-[8px]" data-name="Column 4">
+                <nav className="flex flex-col gap-2 sm:gap-[10px]" data-name="Column 4">
                   <div className="pb-3 sm:pb-4 lg:pb-[16px]">
                     <p className="font-trap font-semibold text-[20px] sm:text-[24px] md:text-[26px] lg:text-[28px] xl:text-[30px] text-black leading-[1.2]">Company</p>
                   </div>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">About Us</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Careers</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Press</p>
-                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px]">Legal</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">About Us</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Careers</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Press</p>
+                  <p className="font-inter font-medium text-[14px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[20px] text-black/55 leading-[1.45] tracking-[-0.11px] cursor-pointer hover:text-[#F02C2C] transition-colors duration-300">Legal</p>
                 </nav>
               </div>
             </div>
