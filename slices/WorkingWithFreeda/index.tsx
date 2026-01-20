@@ -1,29 +1,125 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Content } from "@prismicio/client";
 import { SliceComponentProps } from "@prismicio/react";
 import { PrismicNextLink } from "@prismicio/next";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export type WorkingWithFreedaProps =
   SliceComponentProps<Content.WorkingWithFreedaSlice>;
 
+const benefits = [
+  {
+    number: "01",
+    title: "Risk Detection",
+    description: "Identify compliance gaps before they become costly issues",
+  },
+  {
+    number: "02",
+    title: "Smart Analysis",
+    description: "AI-powered document review that learns your requirements",
+  },
+  {
+    number: "03",
+    title: "Team Sync",
+    description: "Keep stakeholders aligned with real-time collaboration",
+  },
+];
+
 const WorkingWithFreeda = ({ slice }: WorkingWithFreedaProps) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
+    const ctx = gsap.context(() => {
+      // Heading animation
+      gsap.fromTo(
+        ".wwf-heading",
+        { opacity: 0, y: 50 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+          },
         }
-      },
-      { threshold: 0.2 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
+      );
+
+      // Description animation
+      gsap.fromTo(
+        ".wwf-desc",
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          delay: 0.2,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+          },
+        }
+      );
+
+      // Benefits cards stagger
+      gsap.fromTo(
+        ".wwf-card",
+        { opacity: 0, y: 40, rotateX: -10 },
+        {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          duration: 0.8,
+          stagger: 0.15,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".wwf-cards",
+            start: "top 80%",
+          },
+        }
+      );
+
+      // CTA animation
+      gsap.fromTo(
+        ".wwf-cta",
+        { opacity: 0, scale: 0.9 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.6,
+          delay: 0.5,
+          ease: "back.out(1.7)",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+          },
+        }
+      );
+
+      // Background line animation
+      gsap.fromTo(
+        ".wwf-line",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          duration: 1.5,
+          ease: "power3.inOut",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -31,87 +127,104 @@ const WorkingWithFreeda = ({ slice }: WorkingWithFreedaProps) => {
       ref={sectionRef}
       data-slice-type={slice.slice_type}
       data-slice-variation={slice.variation}
-      className="relative bg-white py-8 md:py-12"
+      className="relative bg-[#0a0a0a] py-24 md:py-32 lg:py-40 overflow-hidden"
     >
-      <div className="max-w-[1400px] mx-auto px-4 md:px-6">
-        {/* Two Column Layout with overlap effect */}
-        <div className="flex flex-col lg:flex-row items-stretch rounded-[20px] md:rounded-[30px] overflow-hidden min-h-[500px] md:min-h-[600px]">
-          {/* Left - Image/Video */}
-          <div
-            className={`relative w-full lg:w-[55%] h-[300px] sm:h-[400px] lg:h-auto transition-all duration-700 ${
-              isVisible ? "opacity-100 scale-100" : "opacity-0 scale-105"
-            }`}
-          >
-            {slice.primary.background_image?.url ? (
-              <img
-                src={slice.primary.background_image.url}
-                alt={slice.primary.background_image.alt || ""}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover"
-              >
-                <source src="/videos/working-with-freeda.mp4" type="video/mp4" />
-              </video>
-            )}
-          </div>
+      {/* Background decorative elements */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-full bg-gradient-to-b from-transparent via-white/10 to-transparent wwf-line origin-top" />
 
-          {/* Right - Content */}
-          <div
-            className={`relative w-full lg:w-[45%] bg-[#1a1a1a] p-8 md:p-12 lg:p-16 flex flex-col justify-center transition-all duration-700 delay-200 ${
-              isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"
-            }`}
-          >
-            {/* Red accent */}
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-20 bg-[#F02C2C] rounded-r-full hidden lg:block" />
+      {/* Gradient orbs */}
+      <div
+        className="absolute top-20 left-10 w-[400px] h-[400px] rounded-full opacity-20 pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(230,57,70,0.3) 0%, transparent 70%)",
+          filter: "blur(80px)",
+        }}
+      />
+      <div
+        className="absolute bottom-20 right-10 w-[300px] h-[300px] rounded-full opacity-15 pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%)",
+          filter: "blur(60px)",
+        }}
+      />
 
-            {/* Content */}
-            <div className="flex flex-col gap-6 lg:gap-8">
-              {/* Title */}
-              <h2
-                className={`font-trap font-semibold leading-[110%] text-3xl sm:text-4xl md:text-5xl lg:text-[52px] text-white m-0 transition-all duration-700 delay-300 ${
-                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                }`}
-              >
-                Working
-                <br />
-                with Freeda
-              </h2>
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10 relative z-10">
+        {/* Header */}
+        <div className="text-center mb-16 md:mb-24">
+          <span className="inline-block px-4 py-2 bg-white/5 rounded-full text-[11px] text-white/50 uppercase tracking-[0.2em] font-medium mb-6">
+            Why Freeda
+          </span>
 
-              {/* Description */}
-              <p
-                className={`font-inter font-normal text-base md:text-lg lg:text-xl text-white/60 leading-[160%] m-0 max-w-[450px] transition-all duration-700 delay-400 ${
-                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                }`}
-              >
-                {slice.primary.description ||
-                  "Freeda is designed for teams dealing with complex projects, multiple stakeholders and regulatory constraints. We don't just deliver analyses. We help structure how risk is managed at the design stage."}
+          <h2 className="wwf-heading opacity-0 text-4xl md:text-5xl lg:text-6xl font-trap font-semibold text-white leading-[1.1] mb-6">
+            Working with{" "}
+            <span className="text-[#E63946]">Freeda</span>
+          </h2>
+
+          <p className="wwf-desc opacity-0 text-lg md:text-xl text-white/50 max-w-[600px] mx-auto leading-relaxed">
+            {slice.primary.description ||
+              "We don't just deliver analyses. We help structure how risk is managed at every stage of your project."}
+          </p>
+        </div>
+
+        {/* Benefits Cards */}
+        <div className="wwf-cards grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-16">
+          {benefits.map((benefit, index) => (
+            <div
+              key={index}
+              className="wwf-card opacity-0 group relative bg-white/[0.03] backdrop-blur-sm border border-white/[0.06] rounded-2xl p-8 hover:bg-white/[0.06] hover:border-[#E63946]/30 transition-all duration-500"
+            >
+              {/* Number */}
+              <span className="absolute top-6 right-6 text-6xl font-trap font-bold text-white/[0.03] group-hover:text-[#E63946]/10 transition-colors duration-500">
+                {benefit.number}
+              </span>
+
+              {/* Icon indicator */}
+              <div className="w-10 h-10 rounded-full bg-[#E63946]/10 flex items-center justify-center mb-6 group-hover:bg-[#E63946]/20 transition-colors">
+                <div className="w-2 h-2 rounded-full bg-[#E63946]" />
+              </div>
+
+              <h3 className="font-trap text-xl md:text-2xl font-semibold text-white mb-3 group-hover:text-[#E63946] transition-colors">
+                {benefit.title}
+              </h3>
+
+              <p className="text-white/40 text-sm md:text-base leading-relaxed group-hover:text-white/60 transition-colors">
+                {benefit.description}
               </p>
 
-              {/* CTA Button */}
-              {slice.primary.button_text && (
-                <div
-                  className={`transition-all duration-700 ${
-                    isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                  }`}
-                  style={{ transitionDelay: "500ms" }}
-                >
-                  <PrismicNextLink
-                    field={slice.primary.button_link}
-                    className="inline-flex items-center justify-center px-6 py-4 bg-[#F02C2C] rounded-[10px] font-mono text-base md:text-[17px] leading-[110%] text-white no-underline hover:bg-[#e02525] hover:scale-[1.02] transition-all duration-300 shadow-lg shadow-red-500/25"
-                  >
-                    {slice.primary.button_text}
-                  </PrismicNextLink>
-                </div>
-              )}
+              {/* Bottom accent line */}
+              <div className="absolute bottom-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-[#E63946]/0 to-transparent group-hover:via-[#E63946]/50 transition-all duration-500" />
             </div>
-          </div>
+          ))}
         </div>
+
+        {/* CTA */}
+        {slice.primary.button_text && (
+          <div className="wwf-cta opacity-0 text-center">
+            <PrismicNextLink
+              field={slice.primary.button_link}
+              className="group inline-flex items-center gap-4 px-8 py-4 bg-[#E63946] rounded-full text-white font-trap font-medium text-base hover:bg-[#d63340] transition-all duration-300 hover:shadow-[0_0_40px_rgba(230,57,70,0.3)]"
+            >
+              {slice.primary.button_text}
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/20 group-hover:bg-white/30 transition-colors">
+                <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </span>
+            </PrismicNextLink>
+          </div>
+        )}
+
+        {/* Background image overlay (if provided) */}
+        {slice.primary.background_image?.url && (
+          <div className="absolute inset-0 -z-10 opacity-10">
+            <img
+              src={slice.primary.background_image.url}
+              alt=""
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-[#0a0a0a]/80 to-[#0a0a0a]" />
+          </div>
+        )}
       </div>
     </section>
   );

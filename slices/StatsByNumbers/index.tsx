@@ -3,163 +3,140 @@
 import { useEffect, useRef, useState } from "react";
 import type { Content } from "@prismicio/client";
 import { SliceComponentProps } from "@prismicio/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export type StatsByNumbersProps = SliceComponentProps<Content.StatsByNumbersSlice>;
 
-// Parse number, prefix and suffix from stat value (e.g., "$20B" -> { prefix: "$", number: 20, suffix: "B" })
-const parseStatValue = (value: string) => {
-  const match = value.match(/^([^\d]*)([\d,.]+)(.*)$/);
-  if (match) {
-    const prefix = match[1] || "";
-    const number = parseFloat(match[2].replace(/,/g, ""));
-    const suffix = match[3] || "";
-    return { prefix, number, suffix };
-  }
-  return { prefix: "", number: 0, suffix: value };
-};
-
-// Format number with commas
-const formatNumber = (num: number) => {
-  return Math.round(num).toLocaleString();
-};
-
 // Animated counter component
-const AnimatedNumber = ({ value }: { value: string }) => {
-  const [displayValue, setDisplayValue] = useState("0");
-  const [hasAnimated, setHasAnimated] = useState(false);
+const AnimatedCounter = ({ value, suffix = "" }: { value: string; suffix?: string }) => {
+  const [count, setCount] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
+  const hasAnimated = useRef(false);
+
+  // Parse the numeric value
+  const numericValue = parseInt(value.replace(/[^0-9]/g, "")) || 0;
+  const hasPlus = value.includes("+");
+  const hasPercent = value.includes("%");
 
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
+    const trigger = ScrollTrigger.create({
+      trigger: ref.current,
+      start: "top 85%",
+      onEnter: () => {
+        if (!hasAnimated.current) {
+          hasAnimated.current = true;
+          gsap.to({ val: 0 }, {
+            val: numericValue,
+            duration: 2,
+            ease: "power2.out",
+            onUpdate: function() {
+              setCount(Math.floor(this.targets()[0].val));
+            }
+          });
+        }
+      }
+    });
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !hasAnimated) {
-            setHasAnimated(true);
-            const { prefix, number, suffix } = parseStatValue(value);
-            const duration = 2000; // 2 seconds
-            const steps = 60;
-            const stepDuration = duration / steps;
-            let currentStep = 0;
-
-            const timer = setInterval(() => {
-              currentStep++;
-              const progress = currentStep / steps;
-              // Ease out cubic for smooth deceleration
-              const easedProgress = 1 - Math.pow(1 - progress, 3);
-              const currentValue = number * easedProgress;
-              setDisplayValue(prefix + formatNumber(currentValue) + suffix);
-
-              if (currentStep >= steps) {
-                clearInterval(timer);
-                setDisplayValue(prefix + formatNumber(number) + suffix);
-              }
-            }, stepDuration);
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [value, hasAnimated]);
+    return () => trigger.kill();
+  }, [numericValue]);
 
   return (
-    <span
-      ref={ref}
-      className="font-trap text-5xl sm:text-6xl md:text-7xl lg:text-[80px] font-semibold leading-[1] text-[#F02C2C] tracking-[-2px]"
-    >
-      {displayValue}
+    <span ref={ref}>
+      {count}{hasPlus ? "+" : ""}{hasPercent ? "%" : ""}{suffix}
     </span>
   );
 };
 
 const StatsByNumbers = ({ slice }: StatsByNumbersProps) => {
   const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [visibleStats, setVisibleStats] = useState<boolean[]>([]);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          // Stagger stat animations
-          slice.items.forEach((_, index) => {
-            setTimeout(() => {
-              setVisibleStats((prev) => {
-                const newState = [...prev];
-                newState[index] = true;
-                return newState;
-              });
-            }, 200 + index * 150);
-          });
-          observer.disconnect();
+    const ctx = gsap.context(() => {
+      // Header animation
+      gsap.fromTo(
+        ".stats-header",
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+          },
         }
-      },
-      { threshold: 0.2 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, [slice.items]);
+      );
+
+      // Stats animation with stagger
+      gsap.fromTo(
+        ".stat-item",
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          stagger: 0.15,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".stats-grid",
+            start: "top 80%",
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       ref={sectionRef}
       data-slice-type={slice.slice_type}
       data-slice-variation={slice.variation}
-      className="bg-white w-full py-8 md:py-12"
+      className="relative bg-[#0a0a0a] py-24 md:py-32 overflow-hidden"
     >
-      <div className="max-w-[1400px] mx-auto px-4 md:px-6">
-        {/* Rounded grey container */}
-        <div className="bg-[#F2F2F2] rounded-[20px] md:rounded-[30px] py-16 md:py-20 lg:py-24 px-6 md:px-12 lg:px-16">
-          {/* Title */}
-          {slice.primary.title && (
-            <h2
-              className={`font-trap text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-semibold leading-[110%] text-black text-center mb-12 md:mb-16 transition-all duration-700 ${
-                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-              }`}
-            >
+      {/* Subtle gradient accent */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-10 pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, rgba(230,57,70,0.4) 0%, transparent 70%)",
+          filter: "blur(100px)",
+        }}
+      />
+
+      <div className="max-w-[1100px] mx-auto px-6 md:px-10 relative z-10">
+        {/* Header */}
+        {slice.primary.title && (
+          <div className="stats-header opacity-0 mb-16 md:mb-20">
+            <span className="text-[11px] text-white/30 uppercase tracking-[0.2em] font-medium block mb-5">
+              Impact
+            </span>
+            <h2 className="text-2xl md:text-3xl font-trap font-semibold text-white max-w-[450px]">
               {slice.primary.title}
             </h2>
-          )}
-
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-5 lg:gap-6">
-            {slice.items.map((item, index) => (
-              <article
-                key={index}
-                className={`relative flex flex-col items-center text-center gap-4 bg-white rounded-[16px] p-8 md:p-10 shadow-[0_2px_20px_rgba(0,0,0,0.03)] transition-all duration-700 hover:shadow-[0_8px_40px_rgba(0,0,0,0.06)] ${
-                  visibleStats[index] ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-                }`}
-              >
-                {/* Red accent line at top */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-1 bg-[#F02C2C] rounded-b-full" />
-
-                {/* Stat Value - Animated Large Red Number */}
-                {item.stat_value && (
-                  <AnimatedNumber value={item.stat_value} />
-                )}
-
-                {/* Stat Label */}
-                {item.stat_label && (
-                  <h3 className="font-trap text-xl md:text-2xl font-semibold leading-[120%] text-black">
-                    {item.stat_label}
-                  </h3>
-                )}
-
-                {/* Stat Description */}
-                {item.stat_description && (
-                  <p className="font-inter text-[15px] md:text-base text-black/55 leading-[155%] max-w-[280px]">
-                    {item.stat_description}
-                  </p>
-                )}
-              </article>
-            ))}
           </div>
+        )}
+
+        {/* Stats Grid */}
+        <div className="stats-grid grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-16">
+          {slice.items.map((item, index) => (
+            <div key={index} className="stat-item opacity-0 group relative">
+              {/* Decorative line */}
+              <div className="absolute -left-4 top-0 w-[2px] h-full bg-gradient-to-b from-[#E63946] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+              {/* Number with animated counter */}
+              <span className="block text-5xl md:text-6xl lg:text-7xl font-trap font-bold text-white leading-none tracking-tight group-hover:text-[#E63946] transition-colors duration-500">
+                <AnimatedCounter value={item.stat_value || "0"} />
+              </span>
+              {/* Label */}
+              <span className="text-sm text-white/40 uppercase tracking-[0.1em] block mt-4">
+                {item.stat_label}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     </section>

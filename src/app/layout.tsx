@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Mono } from "next/font/google";
 import { PrismicPreview } from "@prismicio/next";
 import { repositoryName } from "../../prismicio";
+import PremiumWrapper from "@/components/PremiumWrapper";
 import "./globals.css";
 
 // Google Fonts
@@ -41,7 +42,9 @@ export default function RootLayout({
         className={`${inter.variable} ${spaceMono.variable} antialiased`}
         suppressHydrationWarning
       >
-        {children}
+        <PremiumWrapper>
+          {children}
+        </PremiumWrapper>
         <PrismicPreview repositoryName={repositoryName} />
       </body>
     </html>
